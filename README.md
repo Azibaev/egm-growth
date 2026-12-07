@@ -2,7 +2,7 @@
 
 Data and code for the paper
 
-> Azibaev A. G. *Identification of a non-autonomous augmented Solow model by ODE-constrained least squares: a post-reform slowdown of total factor productivity in Uzbekistan* (submitted to Computer Research and Modeling).
+> Azibaev A. *Identification of a non-autonomous augmented Solow model by ODE-constrained least squares: a post-reform slowdown of total factor productivity in Uzbekistan* (manuscript in preparation).
 
 The repository contains
 
