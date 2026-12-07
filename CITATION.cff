@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite it as below."
+title: "egm-growth: data and code for identification of a non-autonomous augmented Solow model (Uzbekistan, 2000-2025)"
+version: 0.1.0
+date-released: 2026-12-07
+license: MIT
+authors:
+  - family-names: Azibayev
+    given-names: Ahmadxon
+    orcid: "https://orcid.org/0000-0002-4431-3151"
+    affiliation: "Turan International University; Namangan State University"
