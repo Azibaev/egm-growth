@@ -3,7 +3,7 @@
 ln Y_t = ln Ŷ_t^{ODT}(θ) + e_t;  e_t – ARMA(p,q) va/yoki gradient busting (GBM) bilan modellashtiriladi.
 
 Funksiyalar:
-* ``trend_fit``      – o'quv oynasida ODT trendini baholaydi; uzilish yili AIC bo'yicha tanlanadi.
+* ``trend_fit``      – o'quv oynasida ODT trendini baholaydi; uzilish yili AIC (yoki crit="bic" bilan BIC) bo'yicha tanlanadi.
 * ``arma_fit``, ``arma_forecast`` – shartli kvadratlar yig'indisi (CSS) usulidagi ARMA(p,q), o'rtachasiz.
 * ``gbm_fit_forecast`` – lag qoldiqlar va tashqi ta'sirlar o'sishi bo'yicha GBM, rekursiv ko'p qadamli prognoz.
 * ``rolling_origin`` – siljuvchi boshlanish nuqtali baholash.
@@ -19,7 +19,7 @@ GBM_PARAMS = dict(n_estimators=200, learning_rate=0.05, max_depth=2, subsample=0
 
 
 # ---------------- ODT trendi ----------------
-def trend_fit(inp, T0, tb_min=2005, min_after=3, dt=0.25):
+def trend_fit(inp, T0, tb_min=2005, min_after=3, dt=0.25, crit="aic"):
     """inp.years ≤ T0 bo'yicha baholaydi; uzilishsiz va har bir t_b ∈ [tb_min, T0−min_after] varianti AIC bilan solishtiriladi.
     Qaytaradi: dict(lnY_hat butun davr uchun, tb, x, aic)."""
     mask = inp.years <= T0
@@ -29,7 +29,8 @@ def trend_fit(inp, T0, tb_min=2005, min_after=3, dt=0.25):
     for tb in cands:
         r = I.fit(inp, ALPHA, PHI, tb=tb, mask=mask, dt=dt)
         k = r["k"] + (1 if tb is not None else 0)
-        aic = n * np.log(r["ssr"] / n) + 2 * k
+        pen = 2 * k if crit == "aic" else k * np.log(n)   # "bic": Shvarts mezoni
+        aic = n * np.log(r["ssr"] / n) + pen
         if best is None or aic < best["aic"]:
             best = dict(tb=tb, x=r["x"], aic=aic)
     x = best["x"]
