@@ -47,14 +47,14 @@ def simulate(inp: Inputs, alpha, phi, lnB0, g1, g2=None, tb=None, dt=0.05):
     return lnYm, Ks
 
 
-def fit(inp: Inputs, alpha, phi, tb=None, mask=None):
+def fit(inp: Inputs, alpha, phi, tb=None, mask=None, dt=0.05):
     """γ (va uzilish bo'lsa γ1, γ2) hamda ln B0 ni NLS bilan baholaydi."""
     mask = np.ones(len(inp.years), bool) if mask is None else mask
     b0 = inp.lnY[0] - (alpha * np.log(inp.K0) + phi * np.log(inp.h[0]) + (1 - alpha) * np.log(inp.L[0]))
     if tb is None:
-        res = lambda q: (simulate(inp, alpha, phi, q[0], q[1])[0] - inp.lnY)[mask]; x0 = [b0, 0.03]
+        res = lambda q: (simulate(inp, alpha, phi, q[0], q[1], dt=dt)[0] - inp.lnY)[mask]; x0 = [b0, 0.03]
     else:
-        res = lambda q: (simulate(inp, alpha, phi, q[0], q[1], q[2], tb)[0] - inp.lnY)[mask]; x0 = [b0, 0.03, 0.03]
+        res = lambda q: (simulate(inp, alpha, phi, q[0], q[1], q[2], tb, dt=dt)[0] - inp.lnY)[mask]; x0 = [b0, 0.03, 0.03]
     r = least_squares(res, x0)
     m = mask.sum(); k = len(x0); s2 = r.fun @ r.fun / (m - k)
     se = np.sqrt(np.diag(s2 * np.linalg.inv(r.jac.T @ r.jac)))
