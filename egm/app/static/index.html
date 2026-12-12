@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>EGM Studio</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mut:#5c6675;--line:#d9dee5;--acc:#1f5f99;--acc2:#c0392b;--ok:#2e7d32}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:#14324f;color:#fff}
+header h1{font-size:18px;margin:0;font-weight:600}
+header .sub{font-size:12px;opacity:.8}
+header .sp{flex:1}
+header select{width:auto;background:#24496f;color:#fff;border:1px solid #3d6890;border-radius:4px;padding:3px 6px}
+nav{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:11px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+main{padding:18px 20px;max-width:1240px;margin:auto}
+.tab{display:none}.tab.on{display:block}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 10px}
+.ctrl{width:300px;flex:none}.grow{flex:1;min-width:420px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input[type=number],select,input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:4px;font:inherit}
+button.run{margin-top:12px;width:100%;padding:9px;border:0;border-radius:4px;background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.run:disabled{opacity:.6;cursor:wait}
+button.sec{padding:5px 10px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;font:inherit;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600;background:#fafbfc}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.kpi div{background:#f1f5f9;border-radius:5px;padding:7px 11px;min-width:110px}
+.kpi b{display:block;font-size:17px}
+.kpi span{font-size:11px;color:var(--mut)}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.err{color:var(--acc2);font-weight:600;margin-top:8px}
+.scroll{max-height:360px;overflow:auto}
+svg text{font-family:inherit}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>EGM Studio</h1><div class="sub" data-t="subtitle">Iqtisodiy o‘sish modellari: identifikatsiya, optimallashtirish, prognoz</div></div>
+  <div class="sp"></div>
+  <select id="lang"><option value="uz">O‘zbekcha</option><option value="en">English</option></select>
+</header>
+<nav id="nav">
+  <button data-tab="data" class="on" data-t="t_data">Ma’lumotlar</button>
+  <button data-tab="ident" data-t="t_ident">Identifikatsiya</button>
+  <button data-tab="solv" data-t="t_solv">Sonli usullar</button>
+  <button data-tab="opt" data-t="t_opt">Optimallashtirish</button>
+  <button data-tab="fc" data-t="t_fc">Prognoz</button>
+</nav>
+<main>
+<!-- MA'LUMOTLAR -->
+<section class="tab on" id="tab-data">
+  <div class="row">
+    <div class="card ctrl">
+      <h2 data-t="d_src">Ma’lumotlar manbai</h2>
+      <div id="dsrc" class="note"></div>
+      <label data-t="d_upload">O‘z ma’lumotlaringizni yuklash (CSV)</label>
+      <input type="file" id="file" accept=".csv">
+      <div class="note" data-t="d_cols">Ustunlar: year, Y, K, L, h, sK, delta</div>
+      <button class="sec" id="reset" style="margin-top:10px" data-t="d_reset">Standart ma’lumotlarga qaytish</button>
+      <div id="derr" class="err"></div>
+    </div>
+    <div class="card grow"><h2 data-t="d_chart">Asosiy qatorlar (2000-yil = 100)</h2><div id="dchart"></div></div>
+  </div>
+  <div class="card"><h2 data-t="d_table">Jadval</h2><div class="scroll" id="dtable"></div></div>
+</section>
+<!-- IDENTIFIKATSIYA -->
+<section class="tab" id="tab-ident">
+  <div class="row">
+    <div class="card ctrl">
+      <h2 data-t="i_set">Model sozlamalari</h2>
+      <label>α (<span data-t="i_alpha">kapital elastikligi</span>)</label><input type="text" id="alpha" value="1/3">
+      <label>φ (<span data-t="i_phi">inson kapitali elastikligi</span>)</label><input type="text" id="phi" value="1/3">
+      <label data-t="i_brk">UOU uzilishi</label>
+      <select id="brk"><option value="auto" data-t="i_auto">Avtomatik (Akaike mezoni)</option><option value="none" data-t="i_none">Uzilishsiz</option></select>
+      <label data-t="i_crit">Tanlash mezoni</label>
+      <select id="crit"><option value="aic">AIC</option><option value="bic">BIC</option><option value="aic-ar">AIC-AR (AR(1) xatolar)</option><option value="bic-ar">BIC-AR (AR(1) xatolar)</option></select>
+      <label data-t="i_dt">RK4 qadami, yil</label><select id="dt"><option>0.25</option><option>0.05</option><option>0.5</option><option>1</option></select>
+      <button class="run" id="irun" data-t="run">Hisoblash</button>
+      <div id="ierr" class="err"></div>
+      <div class="note" data-t="i_note">Model: dK/dt = s_K·Y − δ·K, Y = K^α h^φ L^(1−α) B(t). Parametrlar ODT bilan cheklangan eng kichik kvadratlar usulida baholanadi.</div>
+    </div>
+    <div class="grow">
+      <div class="card"><h2 data-t="i_res">Natijalar</h2><div class="kpi" id="ikpi"></div><div id="iparams"></div></div>
+      <div class="card"><h2 data-t="i_fit">Haqiqiy va model YaIM</h2><div id="ichart"></div></div>
+      <div class="row"><div class="card grow"><h2 data-t="i_resid">Qoldiqlar, %</h2><div id="iresid"></div></div>
+      <div class="card grow"><h2 data-t="i_prof">Uzilish yili bo‘yicha Akaike mezoni</h2><div id="iprof"></div></div></div>
+    </div>
+  </div>
+</section>
+<!-- SONLI USULLAR -->
+<section class="tab" id="tab-solv">
+  <div class="row">
+    <div class="card ctrl"><h2 data-t="s_test">Sinov masalasi</h2>
+      <div class="note" data-t="s_desc">Bir kapitalli Solou tenglamasi dk/dt = s·k^α − m·k (aniq yechimi ma’lum). Eyler, Xoyn, RK4 va Dormand–Prins 5(4) usullarining aniqligi va hisoblash hajmi taqqoslanadi.</div>
+      <button class="run" id="srun" data-t="run">Hisoblash</button><div id="serr" class="err"></div></div>
+    <div class="grow">
+      <div class="row"><div class="card grow"><h2 data-t="s_conv">Yaqinlashish tartibi</h2><div id="sconv"></div><div id="sorder" class="note"></div></div>
+      <div class="card grow"><h2 data-t="s_wp">Ish–aniqlik diagrammasi</h2><div id="swp"></div></div></div>
+    </div>
+  </div>
+</section>
+<!-- OPTIMALLASHTIRISH -->
+<section class="tab" id="tab-opt">
+  <div class="row">
+    <div class="card ctrl"><h2 data-t="o_set">Masala</h2>
+      <label data-t="o_mode">Boshqaruv</label>
+      <select id="omode"><option value="sK" data-t="o_sk">Faqat s_K (s_H qayd etilgan)</option><option value="both" data-t="o_both">s_K va s_H birgalikda</option></select>
+      <label>ρ (<span data-t="o_rho">diskont stavkasi</span>)</label><input type="number" id="rho" value="0.03" step="0.005" min="0.005" max="0.1">
+      <label>s_H (<span data-t="o_sh">qayd etilgan qiymat</span>)</label><input type="number" id="sh" value="0.06" step="0.01" min="0.01" max="0.5">
+      <button class="run" id="orun" data-t="run">Hisoblash</button><div id="oerr" class="err"></div>
+      <div class="note" data-t="o_note">W = ∫ e^(−ρt) ln c dt maksimallashtiriladi; boshqaruvlar 5 yillik oraliqlarda bo‘lakli-o‘zgarmas, holat RK4 bilan integrallanadi (to‘g‘ri bitta otish usuli, SLSQP).</div></div>
+    <div class="grow"><div class="card"><h2 data-t="o_res">Optimal jamg‘arish trayektoriyasi</h2><div class="kpi" id="okpi"></div><div id="ochart"></div></div></div>
+  </div>
+</section>
+<!-- PROGNOZ -->
+<section class="tab" id="tab-fc">
+  <div class="row">
+    <div class="card ctrl"><h2 data-t="f_set">Stsenariylar</h2>
+      <label data-t="f_sk">Investitsiyalar ulushi s_K (vergul bilan)</label><input type="text" id="fsk" value="0.30, 0.34, 0.39">
+      <label data-t="f_h">Gorizont, yil</label><input type="number" id="fh" value="5" min="1" max="10">
+      <button class="run" id="frun" data-t="run">Hisoblash</button><div id="ferr" class="err"></div>
+      <div class="note" data-t="f_note">Gibrid model: ODT trendi + qoldiq o‘zgarishi uchun ARIMA. Eskirish me’yori oxirgi yil darajasida, bandlik va inson kapitali oxirgi yillardagi o‘rtacha sur’atda o‘sadi.</div></div>
+    <div class="grow"><div class="card"><h2 data-t="f_res">Real YaIM prognozi</h2><div id="fchart"></div><div id="ftable"></div><div id="fnote" class="note"></div>
+      <button class="sec" id="fcsv" style="margin-top:8px" data-t="csv">CSV yuklab olish</button></div></div>
+  </div>
+</section>
+</main>
+<footer>EGM Studio · egm 0.3 · MIT · <span data-t="foot">Ma’lumotlar va kod: Zenodo DOI 10.5281/zenodo.24945851</span></footer>
+<script>
+const T={uz:{},en:{subtitle:"Economic growth models: identification, optimisation, forecasting",t_data:"Data",t_ident:"Identification",t_solv:"Numerical methods",t_opt:"Optimisation",t_fc:"Forecast",
+d_src:"Data source",d_upload:"Upload your own data (CSV)",d_cols:"Columns: year, Y, K, L, h, sK, delta",d_reset:"Back to default data",d_chart:"Main series (first year = 100)",d_table:"Table",
+i_set:"Model settings",i_alpha:"capital elasticity",i_phi:"human-capital elasticity",i_brk:"TFP break",i_auto:"Automatic (Akaike criterion)",i_none:"No break",i_crit:"Selection criterion",i_dt:"RK4 step, years",run:"Run",
+i_note:"Model: dK/dt = s_K·Y − δ·K, Y = K^α h^φ L^(1−α) B(t). Parameters are estimated by ODE-constrained least squares.",i_res:"Results",i_fit:"Observed and model GDP",i_resid:"Residuals, %",i_prof:"Akaike criterion by break year",
+s_test:"Test problem",s_desc:"One-capital Solow equation dk/dt = s·k^α − m·k (exact solution known). Accuracy and cost of Euler, Heun, RK4 and Dormand–Prince 5(4).",s_conv:"Order of convergence",s_wp:"Work–precision diagram",
+o_set:"Problem",o_mode:"Controls",o_sk:"s_K only (s_H fixed)",o_both:"s_K and s_H jointly",o_rho:"discount rate",o_sh:"fixed value",o_note:"Maximises W = ∫ e^(−ρt) ln c dt; controls are piecewise constant on 5-year segments, the state is integrated by RK4 (direct single shooting, SLSQP).",o_res:"Optimal saving path",
+f_set:"Scenarios",f_sk:"Investment share s_K (comma-separated)",f_h:"Horizon, years",f_note:"Hybrid model: ODE trend + ARIMA for the change of the residual. Depreciation is kept at its last value; employment and human capital grow at recent average rates.",f_res:"Real GDP forecast",csv:"Download CSV",foot:"Data and code: Zenodo DOI 10.5281/zenodo.24945851"}};
+document.querySelectorAll("[data-t]").forEach(e=>T.uz[e.dataset.t]=e.textContent);
+const W={uz:{params:"Parametr",value:"Qiymat",se:"Std. xato",obs:"Haqiqiy",model:"Model",year:"Yil",break:"Uzilish yili",none:"yo‘q",time:"Vaqt",gdp:"YaIM",gdpT:"YaIM, trln",ce:"Iste’mol ekvivalenti",nit:"Iteratsiyalar",lo:"95% oraliq",nfev:"f hisoblashlar soni",err:"Nisbiy xato",h:"Qadam h",order:"Empirik tartib",mgr:"Modifikatsiyalangan oltin qoida",bconst:"Eng yaxshi o‘zgarmas",cgr:"Shartli oltin qoida s_K",years:"Yillar",src:"Oraliqlar manbai",loading:"Hisoblanmoqda…",hist:"Haqiqiy"},
+en:{params:"Parameter",value:"Value",se:"Std. error",obs:"Observed",model:"Model",year:"Year",break:"Break year",none:"none",time:"Time",gdp:"GDP",gdpT:"GDP, trillion",ce:"Consumption equivalent",nit:"Iterations",lo:"95% interval",nfev:"Function evaluations",err:"Relative error",h:"Step h",order:"Empirical order",mgr:"Modified golden rule",bconst:"Best constant",cgr:"Conditional golden rule s_K",years:"Years",src:"Interval source",loading:"Computing…",hist:"Observed"}};
+let L="uz";const w=k=>W[L][k];
+function applyLang(){document.querySelectorAll("[data-t]").forEach(e=>{const v=T[L][e.dataset.t];if(v)e.textContent=v});document.documentElement.lang=L;rerender()}
+document.getElementById("lang").onchange=e=>{L=e.target.value;applyLang()};
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id==="tab-"+b.dataset.tab))});
+const $=id=>document.getElementById(id);
+const num=s=>{s=String(s).trim().replace(",",".");const m=s.match(/^([\d.]+)\s*\/\s*([\d.]+)$/);const v=m?(+m[1])/(+m[2]):+s;if(!(v>0&&v<1))throw new Error("α, φ: 0 va 1 orasida son yoki kasr (masalan 1/3)");return v};
+const fmt=(v,d=4)=>v==null?"–":(Math.abs(v)>=1e4||(Math.abs(v)<1e-3&&v!==0))?v.toExponential(2):(+v).toFixed(d);
+let CSV=null,last={};
+async function call(url,body){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.statusText);return j}
+function busy(btn,on){btn.disabled=on;btn.textContent=on?w("loading"):T[L].run||"Hisoblash"}
+/* ---- SVG grafik ---- */
+const DASH=["","6 3","2 3","8 3 2 3","1 0"],MARK=["circle","square","tri","diamond","circle"];
+function chart(el,o){const Wd=el.clientWidth||640,Ht=o.h||300,m={l:64,r:16,t:12,b:44};const iw=Wd-m.l-m.r,ih=Ht-m.t-m.b;
+ const xs=o.series.flatMap(s=>s.x).concat(o.band?o.band.x:[]).concat(o.bars?o.bars.x:[]),ys=o.series.flatMap(s=>s.y).concat(o.band?[...o.band.lo,...o.band.hi]:[]).concat(o.bars?o.bars.y:[]).concat(o.hl||[]).filter(v=>v!=null&&isFinite(v));
+ const lg=v=>Math.log10(v);let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ if(o.logx){x0=lg(x0);x1=lg(x1)}if(o.logy){y0=lg(y0);y1=lg(y1)}if(o.bars||o.zero){y0=Math.min(0,y0)}const py=(y1-y0)*0.06||1,px=(x1-x0)*0.03||1;y0-=o.bars||o.zero?0:py;y1+=py;x0-=px;x1+=px;
+ const X=v=>m.l+((o.logx?lg(v):v)-x0)/(x1-x0)*iw,Y=v=>m.t+ih-((o.logy?lg(v):v)-y0)/(y1-y0)*ih;
+ let s=`<svg width="${Wd}" height="${Ht}" role="img">`;
+ const tk=(a,b,n,log)=>{if(log){const r=[];for(let e=Math.ceil(a);e<=Math.floor(b);e++)r.push(10**e);return r.length>6?r.filter((_,i)=>i%2==0):r}const st=Math.pow(10,Math.floor(Math.log10((b-a)/n)));const f=[1,2,5,10].find(f=>(b-a)/(st*f)<=n)*st;const r=[];for(let v=Math.ceil(a/f)*f;v<=b+1e-9;v+=f)r.push(+v.toFixed(10));return r};
+ const tl=(v,log)=>log?("10"+String(Math.round(Math.log10(v))).replace("-","⁻").replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d])):(Math.abs(v)>=1000?v.toFixed(0):+v.toFixed(4));
+ tk(y0,y1,6,o.logy).forEach(v=>{const yy=Y(v);s+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${yy}" y2="${yy}" stroke="#eef1f4"/><text x="${m.l-6}" y="${yy+4}" font-size="11" text-anchor="end" fill="#5c6675">${tl(v,o.logy)}</text>`});
+ tk(x0,x1,8,o.logx).forEach(v=>{const xx=X(v);s+=`<text x="${xx}" y="${m.t+ih+16}" font-size="11" text-anchor="middle" fill="#5c6675">${o.xfmt?o.xfmt(v):tl(v,o.logx)}</text>`});
+ s+=`<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ih}" stroke="#9aa4b1"/><line x1="${m.l}" x2="${m.l+iw}" y1="${m.t+ih}" y2="${m.t+ih}" stroke="#9aa4b1"/>`;
+ if(o.xl)s+=`<text x="${m.l+iw/2}" y="${Ht-6}" font-size="12" text-anchor="middle">${o.xl}</text>`;if(o.yl)s+=`<text transform="translate(14 ${m.t+ih/2}) rotate(-90)" font-size="12" text-anchor="middle">${o.yl}</text>`;
+ if(o.band){const b=o.band;let p=b.x.map((x,i)=>`${X(x)},${Y(b.hi[i])}`).join(" ")+" "+b.x.slice().reverse().map((x,i)=>`${X(x)},${Y(b.lo[b.x.length-1-i])}`).join(" ");s+=`<polygon points="${p}" fill="#dfe7f0"/>`}
+ if(o.bars){const bw=Math.max(2,iw/o.bars.x.length*0.6);o.bars.x.forEach((x,i)=>{const v=o.bars.y[i],yy=Y(Math.max(v,0)),h=Math.abs(Y(v)-Y(0));s+=`<rect x="${X(x)-bw/2}" y="${yy}" width="${bw}" height="${h}" fill="${v>=0?'#5b84b1':'#c97b6f'}"/>`});s+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(0)}" y2="${Y(0)}" stroke="#555"/>`}
+ (o.hl||[]).forEach((v,i)=>{s+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="#999" stroke-dasharray="${i?'2 3':'5 3'}"/>`});
+ o.series.forEach((sr,k)=>{const c=sr.color||["#1f5f99","#c0392b","#2e7d32","#7b4ea3","#555"][k%5];const pts=sr.x.map((x,i)=>sr.y[i]==null?null:[X(x),Y(sr.y[i])]).filter(Boolean);
+  if(sr.step){let d="";pts.forEach((p,i)=>{d+=(i?`L${p[0]},${pts[i-1][1]}L`:"M")+p[0]+","+p[1]});const xe=X(sr.xend);d+=`L${xe},${pts[pts.length-1][1]}`;s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" stroke-dasharray="${DASH[k%5]}"/>`}
+  else if(!sr.points)s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="1.8" stroke-dasharray="${sr.dash??DASH[k%5]}"/>`;
+  if(sr.mark!==false)pts.forEach(p=>{const t=MARK[k%5];s+=t==="square"?`<rect x="${p[0]-3}" y="${p[1]-3}" width="6" height="6" fill="#fff" stroke="${c}"/>`:t==="tri"?`<polygon points="${p[0]},${p[1]-4} ${p[0]-4},${p[1]+3} ${p[0]+4},${p[1]+3}" fill="#fff" stroke="${c}"/>`:t==="diamond"?`<polygon points="${p[0]},${p[1]-4} ${p[0]-4},${p[1]} ${p[0]},${p[1]+4} ${p[0]+4},${p[1]}" fill="${c}"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff" stroke="${c}"/>`});
+  });
+ let ly=o.legendBottom?m.t+ih-12-16*(o.series.filter(q=>q.name).length-1):m.t+6;o.series.forEach((sr,k)=>{if(!sr.name)return;const c=sr.color||["#1f5f99","#c0392b","#2e7d32","#7b4ea3","#555"][k%5];const lx=o.legendLeft?m.l+10:m.l+iw-170;s+=`<line x1="${lx}" x2="${lx+22}" y1="${ly}" y2="${ly}" stroke="${c}" stroke-width="2" stroke-dasharray="${sr.dash??DASH[k%5]}"/><text x="${lx+28}" y="${ly+4}" font-size="11">${sr.name}</text>`;ly+=16});
+ if(o.band&&o.band.name){const lx=o.legendLeft?m.l+10:m.l+iw-170;s+=`<rect x="${lx}" y="${ly-5}" width="22" height="10" fill="#dfe7f0"/><text x="${lx+28}" y="${ly+4}" font-size="11">${o.band.name}</text>`}
+ el.innerHTML=s+"</svg>"}
+/* ---- Ma'lumotlar ---- */
+async function loadData(){try{$("derr").textContent="";const d=await call("/api/data",{csv_text:CSV});last.data=d;renderData()}catch(e){$("derr").textContent=e.message}}
+function renderData(){const d=last.data;if(!d)return;$("dsrc").textContent=d.source+" · "+d.n+" "+(L=="uz"?"yil":"years");const idx=a=>a.map(v=>100*v/a[0]);
+ chart($("dchart"),{series:[{x:d.years,y:idx(d.Y),name:"Y"},{x:d.years,y:idx(d.K),name:"K"},{x:d.years,y:idx(d.L),name:"L"},{x:d.years,y:idx(d.h),name:"h"}],xl:w("year"),legendLeft:true});
+ const cols=["Y","K","L","h","sK","delta"];$("dtable").innerHTML="<table><tr><th>"+w("year")+"</th>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr>"+d.years.map((y,i)=>"<tr><td>"+y+"</td>"+cols.map(c=>"<td>"+fmt(d[c][i],c=="sK"||c=="delta"?3:2)+"</td>").join("")+"</tr>").join("")+"</table>"}
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{CSV=r.result;loadData()};r.readAsText(f)};
+$("reset").onclick=()=>{CSV=null;$("file").value="";loadData()};
+/* ---- Identifikatsiya ---- */
+$("irun").onclick=async()=>{const b=$("irun");busy(b,1);$("ierr").textContent="";try{last.id=await call("/api/identify",{csv_text:CSV,alpha:num($("alpha").value),phi:num($("phi").value),brk:$("brk").value,crit:$("crit").value,dt:+$("dt").value});renderId()}catch(e){$("ierr").textContent=e.message}busy(b,0)};
+function renderId(){const r=last.id;if(!r)return;const m=r.metrics;
+ $("ikpi").innerHTML=[["MAPE, %",fmt(m.MAPE,2)],["R²",fmt(m.R2,4)],["Theil U",fmt(m.TheilU,4)],["DW",fmt(m.DW,2)],[w("break"),r.tb??w("none")],["F",r.F==null?"–":fmt(r.F,1)]].concat(r.rho!=null?[["ρ (AR(1))",fmt(r.rho,2)]]:[]).concat([["s",fmt(r.seconds,1)]]).map(k=>`<div><b>${k[1]}</b><span>${k[0]}</span></div>`).join("");
+ $("iparams").innerHTML="<table><tr><th>"+w("params")+"</th><th>"+w("value")+"</th><th>"+w("se")+"</th></tr>"+r.params.map(p=>`<tr><td>${p.name}</td><td>${fmt(p.value,4)}</td><td>${fmt(p.se,4)}</td></tr>`).join("")+"</table>";
+ const tr=a=>a.map(v=>v/1e12);chart($("ichart"),{series:[{x:r.years,y:tr(r.Y),name:w("obs"),dash:"0"},{x:r.years,y:tr(r.Yhat),name:w("model"),mark:false}],xl:w("year"),yl:w("gdpT"),legendLeft:true});
+ chart($("iresid"),{series:[],bars:{x:r.years,y:r.resid_pct},xl:w("year"),h:240});
+ if(r.profile.length)chart($("iprof"),{series:[{x:r.profile.map(p=>p.tb),y:r.profile.map(p=>p.aic)}],hl:r.aic_nobreak!=null?[r.aic_nobreak]:[],xl:w("break"),yl:(r.crit||"aic").toUpperCase(),h:240});else $("iprof").innerHTML=""}
+/* ---- Sonli usullar ---- */
+$("srun").onclick=async()=>{const b=$("srun");busy(b,1);$("serr").textContent="";try{last.sv=await call("/api/solvers",{});renderSv()}catch(e){$("serr").textContent=e.message}busy(b,0)};
+function renderSv(){const r=last.sv;if(!r)return;const c=r.conv;
+ chart($("sconv"),{series:[["euler","Euler"],["heun","Heun"],["rk4","RK4"]].map(([k,n])=>({x:c[k].h,y:c[k].err,name:n})),logx:true,logy:true,xl:w("h"),yl:w("err"),xfmt:v=>v>=1?v:v.toPrecision(2),legendBottom:true});
+ $("sorder").textContent=w("order")+": Euler "+c.euler.order.toFixed(2)+", Heun "+c.heun.order.toFixed(2)+", RK4 "+c.rk4.order.toFixed(2);
+ chart($("swp"),{series:[{x:r.rk4.map(p=>p.nfev),y:r.rk4.map(p=>p.err),name:"RK4"},{x:r.dp45.map(p=>p.nfev),y:r.dp45.map(p=>p.err),name:"DP45"}],logx:true,logy:true,xl:w("nfev"),yl:w("err")})}
+/* ---- Optimallashtirish ---- */
+$("orun").onclick=async()=>{const b=$("orun");busy(b,1);$("oerr").textContent="";try{last.op=await call("/api/optimize",{rho:+$("rho").value,sH_fixed:+$("sh").value,mode:$("omode").value});renderOp()}catch(e){$("oerr").textContent=e.message}busy(b,0)};
+function renderOp(){const r=last.op;if(!r)return;
+ $("okpi").innerHTML=[[w("ce")+", %",fmt(r.ce_pct,2)],[w(r.mode=="both"?"mgr":"bconst")+" s_K",fmt(r.mgr[0],3)],[w("cgr"),fmt(r.cond_golden,3)],[w("nit"),r.nit],["s",fmt(r.seconds,1)]].map(k=>`<div><b>${k[1]}</b><span>${k[0]}</span></div>`).join("");
+ const ser=[{x:r.t,y:r.sK,name:"s_K(t)",step:true,xend:100,mark:false}];if($("omode").value=="both")ser.push({x:r.t,y:r.sH,name:"s_H(t)",step:true,xend:100,mark:false});
+ chart($("ochart"),{series:ser,hl:r.mode=="both"?r.mgr:[r.mgr[0]],xl:w("years"),zero:true})}
+/* ---- Prognoz ---- */
+$("frun").onclick=async()=>{const b=$("frun");busy(b,1);$("ferr").textContent="";try{const sk=$("fsk").value.split(",").map(Number).filter(v=>v>0&&v<1);if(!sk.length)throw new Error("s_K?");last.fc=await call("/api/forecast",{csv_text:CSV,scenarios:sk,H:+$("fh").value});renderFc()}catch(e){$("ferr").textContent=e.message}busy(b,0)};
+function renderFc(){const r=last.fc;if(!r)return;const keys=Object.keys(r.scen),n=r.years_hist.length,yl=r.years_hist[n-1],Yl=r.Y_hist[n-1];
+ const tr=a=>a.map(v=>v/1e12);const ser=[{x:r.years_hist.slice(-11),y:tr(r.Y_hist.slice(-11)),name:w("hist"),dash:"0",color:"#222"}].concat(keys.map((k,i)=>({x:[yl,...r.years_f],y:tr([Yl,...r.scen[k]]),name:"s_K = "+k,mark:false,color:["#2e7d32","#1f5f99","#c0392b","#7b4ea3"][i%4]})));
+ chart($("fchart"),{series:ser,band:{x:r.years_f,lo:tr(r.lo95),hi:tr(r.hi95),name:w("lo")},xl:w("year"),yl:w("gdpT"),legendLeft:true});
+ $("ftable").innerHTML="<table><tr><th>"+w("year")+"</th>"+keys.map(k=>"<th>s_K = "+k+"</th>").join("")+"<th>"+w("lo")+"</th></tr>"+r.years_f.map((y,i)=>"<tr><td>"+y+"</td>"+keys.map(k=>"<td>"+fmt(r.scen[k][i]/1e12,1)+"</td>").join("")+"<td>"+fmt(r.lo95[i]/1e12,1)+"–"+fmt(r.hi95[i]/1e12,1)+"</td></tr>").join("")+"</table>";
+ $("fnote").textContent=(L=="uz"?"Qiymatlar trillionlarda. ":"Values in trillions. ")+w("break")+": "+(r.tb??w("none"))+" · "+w("src")+": "+r.rmse_src}
+$("fcsv").onclick=()=>{const r=last.fc;if(!r)return;const keys=Object.keys(r.scen);let t="year,"+keys.map(k=>"Y_sK"+k).join(",")+",lo95,hi95\n";r.years_f.forEach((y,i)=>{t+=y+","+keys.map(k=>r.scen[k][i]).join(",")+","+r.lo95[i]+","+r.hi95[i]+"\n"});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="egm_forecast.csv";a.click()};
+function rerender(){renderData();renderId();renderSv();renderOp();renderFc()}
+window.onresize=()=>rerender();
+loadData();
+</script>
+</body>
+</html>

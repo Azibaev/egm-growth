@@ -1,0 +1,78 @@
+{
+ "loc": {
+  "egm/__init__.py": [
+   8,
+   7
+  ],
+  "egm/app/__init__.py": [
+   1,
+   1
+  ],
+  "egm/app/__main__.py": [
+   8,
+   7
+  ],
+  "egm/app/api.py": [
+   141,
+   123
+  ],
+  "egm/app/server.py": [
+   76,
+   63
+  ],
+  "egm/app/static/index.html": [
+   222,
+   222
+  ],
+  "egm/data/__init__.py": [
+   4,
+   4
+  ],
+  "egm/data/construct.py": [
+   51,
+   45
+  ],
+  "egm/data/pwt.py": [
+   21,
+   19
+  ],
+  "egm/data/registry.py": [
+   37,
+   34
+  ],
+  "egm/data/store.py": [
+   40,
+   34
+  ],
+  "egm/data/wdi.py": [
+   35,
+   32
+  ],
+  "egm/forecast.py": [
+   153,
+   125
+  ],
+  "egm/identify.py": [
+   71,
+   61
+  ],
+  "egm/optimize.py": [
+   114,
+   94
+  ],
+  "egm/solver.py": [
+   117,
+   102
+  ]
+ },
+ "bench": {
+  "data": 0.002342866999981652,
+  "identify_auto": 0.8703904079999916,
+  "identify_none": 0.03621005499996954,
+  "identify_dt005": 0.3599643530000094,
+  "solvers": 0.17931188699998302,
+  "optimize_sK": 0.32421955000000935,
+  "optimize_both": 1.7066237210000281,
+  "forecast": 2.469514891000017
+ }
+}

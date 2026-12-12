@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software or data, please cite it as below."
-title: "egm-growth: data and code for identification of a non-autonomous augmented Solow model (Uzbekistan, 2000-2025)"
-version: 0.1.0
-date-released: 2026-12-07
+title: "egm-growth: ODE-based identification, optimisation, break selection and hybrid forecasting of economic growth (Uzbekistan, 2000-2025), with the EGM Studio interface"
+version: 0.3.0
+date-released: 2026-12-12
 license: MIT
 authors:
   - family-names: Azibaev

@@ -5,4 +5,4 @@ Modules
     egm.identify  ODE-constrained least-squares identification of the augmented Solow model (RK4)
 Planned: egm.solver (RK4/RK45 with error control), egm.forecast (ARIMA, gradient boosting, hybrid), egm.gui.
 """
-__version__ = "0.1.0"
+__version__ = "0.3.0"
